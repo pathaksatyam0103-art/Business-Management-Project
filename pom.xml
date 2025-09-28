@@ -15,6 +15,16 @@
 	<name>Business Management Project</name>
 	<description>Comprehensive Business Management Web Application built with Spring Boot</description>
 	<url>https://github.com/pathaksatyam0103-art/Business_Management_Project</url>
+	
+	<developers>
+		<developer>
+			<name>Satyam Pathak</name>
+			<email>pathaksatyam0103@gmail.com</email>
+			<organization>pathaksatyam0103-art</organization>
+			<url>https://github.com/pathaksatyam0103-art</url>
+		</developer>
+	</developers>
+	
 	<properties>
 		<java.version>17</java.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

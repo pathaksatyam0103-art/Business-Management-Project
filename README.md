@@ -2,7 +2,11 @@
 
 ![home (2)](https://github.com/pathaksatyam0103-art/Business_Management_Project/assets/126138738/e8db8f17-72d6-42a0-b264-def0bf883bbf)
 
-
+## 👨‍💻 Author
+**Satyam Pathak**  
+- GitHub: [@pathaksatyam0103-art](https://github.com/pathaksatyam0103-art)
+- Email: pathaksatyam0103@gmail.com
+- Project Repository: [Business Management Project](https://github.com/pathaksatyam0103-art/Business_Management_Project)
 
 ## Project Desc : Business Management Web Application 
   => The Business Management Web Application is a comprehensive tool designed to help businesses manage various aspects of their operations. 
