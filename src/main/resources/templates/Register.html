@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8" />
+	<title>TEA : REGISTER</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+	<link rel="stylesheet" href="" th:href="@{/css/Navigation.css}" />
+	<link rel="stylesheet" href="" th:href="@{/css/Login.css}" />
+	<style>
+		.registerContainer {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			min-height: 80vh;
+			padding: 20px;
+		}
+		.registerForm {
+			background: white;
+			padding: 30px;
+			border-radius: 10px;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+			max-width: 400px;
+			width: 100%;
+		}
+		.registerForm h2 {
+			color: darkgreen;
+			margin-bottom: 20px;
+			text-align: center;
+		}
+		.registerForm input {
+			width: 100%;
+			padding: 10px;
+			margin: 10px 0;
+			border: 1px solid #ddd;
+			border-radius: 5px;
+			box-sizing: border-box;
+		}
+		.registerForm button {
+			width: 100%;
+			padding: 12px;
+			background-color: darkgreen;
+			color: white;
+			border: none;
+			border-radius: 5px;
+			cursor: pointer;
+			font-size: 16px;
+			margin-top: 10px;
+		}
+		.registerForm button:hover {
+			background-color: green;
+		}
+		.registerForm a {
+			display: block;
+			text-align: center;
+			margin-top: 15px;
+			color: darkgreen;
+			text-decoration: none;
+		}
+		.error {
+			color: red;
+			font-size: 14px;
+			margin-top: 5px;
+		}
+		.success {
+			color: green;
+			font-size: 14px;
+			margin-top: 5px;
+		}
+	</style>
+</head>
+
+<body>
+	<nav th:replace="~{Navigation::navbar()}"></nav>
+	<div class="registerContainer">
+		<div class="registerForm">
+			<h2>Create Account</h2>
+			<form action="" th:action="@{/register}" method="post">
+				<label for="uname"><b>Full Name:</b></label>
+				<input type="text" name="uname" id="uname" placeholder="Enter your name" required />
+				
+				<label for="uemail"><b>Email:</b></label>
+				<input type="email" name="uemail" id="uemail" placeholder="Enter your email" required />
+				
+				<label for="upassword"><b>Password:</b></label>
+				<input type="password" name="upassword" id="upassword" placeholder="Enter password" required minlength="4" maxlength="20" />
+				
+				<label for="unumber"><b>Phone Number:</b></label>
+				<input type="text" name="unumber" id="unumber" placeholder="Enter 10-digit phone number" pattern="[0-9]{10}" required />
+				
+				<small class="error" th:text="${error}"></small>
+				<small class="success" th:text="${success}"></small>
+				
+				<button type="submit">Register</button>
+				<a href="/login">Already have an account? Login here</a>
+			</form>
+		</div>
+	</div>
+</body>
+
+</html>
+

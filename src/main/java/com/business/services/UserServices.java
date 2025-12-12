@@ -33,8 +33,11 @@ public class UserServices
 	//Get Single User By Email
 	public User getUserByEmail(String email)
 	{
-	 User user=	this.userRepository.findUserByUemail(email);
-	 return user;
+		if (email == null || email.trim().isEmpty()) {
+			return null;
+		}
+		User user = this.userRepository.findUserByUemail(email);
+		return user;
 	}
 	
 	//Update
@@ -56,16 +59,21 @@ public class UserServices
 	this.userRepository.save(user);
 	}
 	
-	public boolean validateLoginCredentials(String email,String password)
+	public boolean validateLoginCredentials(String email, String password)
 	{
-		List<User> users = (List<User>) this.userRepository.findAll();
-		for(User u:users)
-		{
-		if(u!=null && u.getUpassword().equals(password) && u.getUemail().equals(email))
-		{
-			return true;
+		if (email == null || password == null || email.trim().isEmpty() || password.trim().isEmpty()) {
+			return false;
 		}
+		
+		// Get user by email directly (more efficient)
+		User user = this.userRepository.findUserByUemail(email.trim());
+		
+		if (user != null && user.getUemail() != null && user.getUpassword() != null) {
+			// Compare email and password (case-sensitive)
+			return user.getUemail().trim().equals(email.trim()) && 
+			       user.getUpassword().equals(password);
 		}
+		
 		return false;
 	}
 	

@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import jakarta.servlet.http.HttpSession;
+
 import com.business.basiclogics.Logic;
 import com.business.entities.Admin;
 import com.business.entities.Orders;
@@ -40,9 +42,6 @@ public class AdminController {
 	@Autowired
 	private OrderServices orderServices;
 
-	private String email;
-	private User user;
-
 	// Validating login 
 	@GetMapping("/adminLogin")
 	public String  getAllData(  @ModelAttribute("adminLogin") AdminLogin login, Model model)
@@ -60,46 +59,79 @@ public class AdminController {
 
 	}
 
-	@GetMapping("/userlogin")
-	public String userLogin( @ModelAttribute("userLogin") UserLogin login,Model model)
+	@PostMapping("/userlogin")
+	public String userLogin(@ModelAttribute("userLogin") UserLogin login, Model model, HttpSession session)
 	{
-
-		email=login.getUserEmail();
-		String password=login.getUserPassword();
-		if(services.validateLoginCredentials(email, password))
-		{
-			user = this.services.getUserByEmail(email);
-			List<Orders> orders = this.orderServices.getOrdersForUser(user);
-			model.addAttribute("orders", orders);
-			model.addAttribute("name", user.getUname());
-			return "BuyProduct";
-		}
-		else
-		{
-			model.addAttribute("error2", "Invalid email or password");
+		try {
+			String email = login.getUserEmail();
+			String password = login.getUserPassword();
+			
+			// Validate input
+			if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
+				model.addAttribute("error2", "Email and password are required");
+				return "Login";
+			}
+			
+			// Trim whitespace
+			email = email.trim();
+			password = password.trim();
+			
+			if(services.validateLoginCredentials(email, password))
+			{
+				User user = this.services.getUserByEmail(email);
+				if (user != null) {
+					// Store user in session
+					session.setAttribute("user", user);
+					session.setAttribute("userEmail", email);
+					
+					List<Orders> orders = this.orderServices.getOrdersForUser(user);
+					List<Product> allProducts = this.productServices.getAllProducts();
+					model.addAttribute("orders", orders);
+					model.addAttribute("products", allProducts);
+					model.addAttribute("name", user.getUname());
+					return "BuyProduct";
+				} else {
+					model.addAttribute("error2", "User not found");
+					return "Login";
+				}
+			}
+			else
+			{
+				model.addAttribute("error2", "Invalid email or password");
+				return "Login";
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			model.addAttribute("error2", "Login failed: " + e.getMessage());
 			return "Login";
 		}
-
 	}
 	//Searching Product By Name
 	@PostMapping("/product/search")
-	public String seachHandler(@RequestParam("productName") String name,Model model)
+	public String seachHandler(@RequestParam("productName") String name, Model model, HttpSession session)
 	{
+		User user = (User) session.getAttribute("user");
+		if (user == null) {
+			return "redirect:/login";
+		}
 
-		Product product=this.productServices.getProductByName(name);
-		if(product==null)
+		Product product = this.productServices.getProductByName(name);
+		List<Orders> orders = this.orderServices.getOrdersForUser(user);
+		List<Product> allProducts = this.productServices.getAllProducts();
+		
+		model.addAttribute("orders", orders);
+		model.addAttribute("products", allProducts);
+		model.addAttribute("name", user.getUname());
+		
+		if(product == null)
 		{
 			model.addAttribute("message", "SORRY...!  Product Unavailable");
-			model.addAttribute("product", product);
-			List<Orders> orders = this.orderServices.getOrdersForUser(user);
-			model.addAttribute("orders", orders);
+			model.addAttribute("product", null);
 			return "BuyProduct";
 		}
-		List<Orders> orders = this.orderServices.getOrdersForUser(user);
-		model.addAttribute("orders", orders);
+		
 		model.addAttribute("product", product);
 		return "BuyProduct";
-
 	}
 
 	//Providing services 
@@ -194,23 +226,47 @@ public class AdminController {
 	}
 	//Placing  Order
 	@PostMapping("/product/order")
-	public String orderHandler(@ModelAttribute() Orders order,Model model)
+	public String orderHandler(@ModelAttribute() Orders order, Model model, HttpSession session)
 	{
-		double  totalAmount = Logic.countTotal(order.getoPrice(),order.getoQuantity());
-		order.setTotalAmmout(totalAmount);
-		order.setUser(user);
-		Date d=new Date();
-		order.setOrderDate(d);
-		this.orderServices.saveOrder(order);
-		model.addAttribute("amount",totalAmount);
-		return "Order_success";
+		User user = (User) session.getAttribute("user");
+		if (user == null) {
+			return "redirect:/login";
+		}
+		
+		try {
+			double totalAmount = Logic.countTotal(order.getoPrice(), order.getoQuantity());
+			order.setTotalAmmout(totalAmount);
+			order.setUser(user);
+			Date d = new Date();
+			order.setOrderDate(d);
+			this.orderServices.saveOrder(order);
+			model.addAttribute("amount", totalAmount);
+			return "Order_success";
+		} catch (Exception e) {
+			e.printStackTrace();
+			model.addAttribute("error", "Order failed: " + e.getMessage());
+			List<Orders> orders = this.orderServices.getOrdersForUser(user);
+			List<Product> allProducts = this.productServices.getAllProducts();
+			model.addAttribute("orders", orders);
+			model.addAttribute("products", allProducts);
+			model.addAttribute("name", user.getUname());
+			return "BuyProduct";
+		}
 	}
 
 	@GetMapping("/product/back")
-	public String back(Model model)
+	public String back(Model model, HttpSession session)
 	{
+		User user = (User) session.getAttribute("user");
+		if (user == null) {
+			return "redirect:/login";
+		}
+		
 		List<Orders> orders = this.orderServices.getOrdersForUser(user);
+		List<Product> allProducts = this.productServices.getAllProducts();
 		model.addAttribute("orders", orders);
+		model.addAttribute("products", allProducts);
+		model.addAttribute("name", user.getUname());
 		return "BuyProduct";
 	}
 

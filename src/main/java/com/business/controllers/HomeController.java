@@ -16,6 +16,13 @@ public class HomeController
 {
 	@Autowired
 	private ProductServices productServices;
+	
+	@GetMapping("/")
+	public String root()
+	{
+		return "redirect:/home";
+	}
+	
 	@GetMapping("/home")
 	public String home()
 	{
@@ -45,7 +52,15 @@ public class HomeController
 	@GetMapping("/login")
 	public String login(Model model)
 	{
-		model.addAttribute("adminLogin",new AdminLogin());
+		model.addAttribute("adminLogin", new AdminLogin());
+		model.addAttribute("userLogin", new com.business.loginCredentials.UserLogin());
 		return "Login";
+	}
+	
+	@GetMapping("/register")
+	public String register(Model model)
+	{
+		model.addAttribute("user", new com.business.entities.User());
+		return "Register";
 	}
 }
