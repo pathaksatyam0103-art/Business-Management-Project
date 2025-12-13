@@ -1,30 +1,57 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
 	<meta charset="UTF-8" />
 	<title>TEA : PRODUCTS</title>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 	<link rel="stylesheet" href="" th:href="@{/css/Navigation.css}" />
-	<link rel="stylesheet" href="" th:href="@{css/Products.css}" />
-	
+	<link rel="stylesheet" href="" th:href="@{/css/Products.css}" />
+	<style>
+		.no-products {
+			text-align: center;
+			padding: 50px;
+			margin-top: 100px;
+		}
+		.no-products h2 {
+			color: darkgreen;
+			margin-bottom: 20px;
+		}
+		.no-products p {
+			color: #666;
+			font-size: 18px;
+		}
+	</style>
 </head>
 
 <body>
-	<nav th:replace="~{Navigation::navbar()}"></nav>	
-	<section class="row1" th:each="s: ${products}">
-		<div class="p1">
-			<img src="/Images/final3.jpg" alt="teaImage" />
-			<h4 >Product Name : <span  th:text="${s.pname}"></span></h4>
+	<nav th:replace="~{Navigation::navbar()}"></nav>
+	
+	<div th:if="${products == null or products.isEmpty()}" class="no-products">
+		<h2>No Products Available</h2>
+		<p>We're currently updating our product catalog. Please check back soon!</p>
+	</div>
+	
+	<div th:if="${products != null and !products.isEmpty()}" style="display: flex; flex-wrap: wrap; justify-content: center; padding: 20px;">
+		<div th:each="s, iterStat : ${products}" style="border: 2px solid #ddd; margin: 15px; padding: 20px; border-radius: 10px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-width: 300px;">
+			<img src="/Images/final3.jpg" alt="teaImage" style="width: 100%; height: 200px; object-fit: cover; border-radius: 5px;" />
+			<h4>Product Name : <span th:text="${s.pname}"></span></h4>
 			<h4>Product Price : <span th:text="'₹ '+${s.pprice}"></span></h4>
-			
-			<a  href="/login" id="buy" >Buy_Now</a><br />
+			<p th:if="${s.pdescription != null}" style="color: #666; font-size: 14px;" th:text="${s.pdescription}"></p>
+			<a href="/login" th:id="'buy-' + ${iterStat.index}" class="buy-button" style="display: inline-block; margin-top: 10px; padding: 10px 20px; background: darkgreen; color: white; text-decoration: none; border-radius: 5px;">Buy_Now</a><br />
 		</div>
-
-	</section>
+	</div>
+	
 	<script>
-		document.getElementById("buy").addEventListener("click",function(){
-			alert("Please Login as a User to buy Products")
+		document.addEventListener('DOMContentLoaded', function() {
+			var buyButtons = document.querySelectorAll('.buy-button');
+			buyButtons.forEach(function(button) {
+				button.addEventListener("click", function(e) {
+					e.preventDefault();
+					alert("Please Login as a User to buy Products");
+					window.location.href = "/login";
+				});
+			});
 		});
 	</script>
 </body>
